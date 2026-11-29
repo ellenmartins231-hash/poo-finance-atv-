@@ -4,7 +4,9 @@ from financeiro.exportadores.criador_exportador import (
     CriadorExportadorCSV,
     CriadorExportadorHTML,
 )
-from financeiro.servico_importacao import ServicoImportacao
+from financeiro.aplicacao.servico_importacao import ServicoImportacao
+from financeiro.infraestrutura.repositorio_memoria import RepositorioMemoria
+from financeiro.infraestrutura.repositorio_sqlite import RepositorioSQLite
 
 
 def montar_servico_importacao(
@@ -24,3 +26,16 @@ def montar_servico_importacao(
         raise ValueError("Formato de relatório não suportado")
 
     return ServicoImportacao(leitor, importador, exportador)
+
+
+def criar_repositorio(
+    tipo: str,
+    caminho_banco: str = "financeiro.db",
+):
+    if tipo.lower() == "memoria":
+        return RepositorioMemoria()
+
+    if tipo.lower() == "sqlite":
+        return RepositorioSQLite(caminho_banco)
+
+    raise ValueError("Tipo de repositório não suportado")

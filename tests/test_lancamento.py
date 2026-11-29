@@ -1,3 +1,4 @@
+import pytest
 from datetime import date
 from financeiro.categoria import Categoria
 from financeiro.lancamento import Lancamento
@@ -116,3 +117,17 @@ class TestLancamento:
             assert False, "Deveria ter lançado exceção"
         except ValueError:
             pass
+    def test_lancamento_comeca_sem_id(self) -> None:
+        lancamento = Lancamento("Compra", 240.0, date(2026, 8, 19), Categoria("Eletronicos"), Lancamento.DEBITO)
+        assert lancamento.id is None
+
+    def test_atribuir_id_ao_lancamento(self) -> None:
+        lancamento = Lancamento("Compra", 240.0, date(2026, 8, 19), Categoria("Eletronicos"), Lancamento.DEBITO)
+        lancamento.atribuir_id(1)
+        assert lancamento.id == 1
+
+    def test_nao_permitir_atribuir_id_duas_vezes(self) -> None:
+        lancamento = Lancamento("Compra", 240.0, date(2026, 8, 19), Categoria("Eletronicos"), Lancamento.DEBITO)
+        lancamento.atribuir_id(1)
+        with pytest.raises(ValueError):
+            lancamento.atribuir_id(2)

@@ -1,11 +1,4 @@
-from financeiro.fechamento import Fechamento
+from financeiro.dominio.conciliacao import Conciliacao
 
-
-class Conciliacao:
-
-    def __init__(self, fechamento: Fechamento) -> None:
-        self.fechamento = fechamento
-
-    def esta_conciliado(self) -> bool:
-        return self.fechamento.saldo() == 0
+__all__ = ["Conciliacao"]
         
