@@ -75,3 +75,37 @@ def test_exportar_html_sem_dados(tmp_path):
 def test_erro_ao_exportar_em_diretorio_inexistente():
     with pytest.raises(FileNotFoundError):
         ExportadorCSV().exportar(DADOS, "diretorio_inexistente/relatorio.csv")
+
+
+def test_exportador_com_log_delega_exportacao_e_registra_log(tmp_path, caplog):
+    import logging
+
+    from financeiro.exportadores.exportador_com_log import ExportadorComLog
+
+    caminho = tmp_path / "relatorio.csv"
+    exportador = ExportadorComLog(ExportadorCSV())
+
+    with caplog.at_level(logging.INFO):
+        exportador.exportar(DADOS, str(caminho))
+
+    conteudo = caminho.read_text(encoding="utf-8")
+
+    assert "Salario" in conteudo
+    assert "Aluguel" in conteudo
+    assert "2 registros" in caplog.text
+    assert str(caminho) in caplog.text
+    assert "ExportadorCSV" in caplog.text
+
+
+def test_exportador_com_log_nao_registra_sucesso_quando_exportacao_falha(caplog):
+    import logging
+
+    from financeiro.exportadores.exportador_com_log import ExportadorComLog
+
+    exportador = ExportadorComLog(ExportadorCSV())
+
+    with caplog.at_level(logging.INFO):
+        with pytest.raises(FileNotFoundError):
+            exportador.exportar(DADOS, "diretorio_inexistente/relatorio.csv")
+
+    assert "Exportação concluída" not in caplog.text
